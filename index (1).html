@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Adesões - Bruno & Daniel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#10b981', // emerald-500
+                        'secondary': '#3b82f6', // blue-500
+                        'vitor': '#f97316', // orange-600
+                        'solidy': '#1d4ed8', // blue-700
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .kpi-card { transition: all 0.3s; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); }
+        /* Estilo para a tabela, garantindo que seja rolavel em mobile */
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .styled-table { min-width: 1400px; } /* Ajustado para acomodar as colunas */
+        .styled-table th, .styled-table td { white-space: nowrap; padding: 0.75rem; text-align: left; }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-gray-800 mb-6 border-b pb-2">Sistema de Gestão de Adesões 🚀</h1>
+        <p class="text-gray-600 mb-8">Controle financeiro e de veículos em tempo real.</p>
+
+        <!-- SELETOR DE MÊS/ANO (NOVO) -->
+        <div class="flex justify-end mb-6">
+            <label for="month-selector" class="block text-sm font-medium text-gray-700 mr-3 self-center">Visualizar Mês:</label>
+            <select id="month-selector" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border"></select>
+        </div>
+
+        <!-- DASHBOARD (KPIs) -->
+        <section id="dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <!-- 1. Total Recebido Geral -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-primary">
+                <p class="text-sm font-medium text-gray-500">Faturamento Total Recebido</p>
+                <p id="kpi-total-recebido" class="text-3xl font-bold text-gray-900 mt-1">R$ 0,00</p>
+                <span class="text-xs text-primary">Status: Pago/Recebido</span>
+            </div>
+
+            <!-- 2. Recebido Solidy -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-solidy">
+                <p class="text-sm font-medium text-gray-500">Repasse Bruno (50%)</p>
+                <p id="kpi-solidy-recebido" class="text-3xl font-bold text-solidy mt-1">R$ 0,00</p>
+                <span class="text-xs text-gray-500">Valor já creditado.</span>
+            </div>
+
+            <!-- 3. Recebido Vitor -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-vitor">
+                <p class="text-sm font-medium text-gray-500">Repasse Igor (50%)</p>
+                <p id="kpi-vitor-recebido" class="text-3xl font-bold text-vitor mt-1">R$ 0,00</p>
+                <span class="text-xs text-gray-500">Valor já creditado.</span>
+            </div>
+
+            <!-- 4. Total de Veículos Fechados -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-gray-400">
+                <p class="text-sm font-medium text-gray-500">Veículos Fechados</p>
+                <p id="kpi-veiculos-fechados" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+                <span class="text-xs text-gray-500">Total (Carro/Moto/Caminhão)</span>
+            </div>
+
+            <!-- 5. Cotações Veículos (Antigo Veículos em Negociação) -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-yellow-500">
+                <p class="text-sm font-medium text-gray-500">Cotações Veículos</p>
+                <p id="kpi-cotacoes" class="text-3xl font-bold text-yellow-600 mt-1">0</p>
+                <span id="kpi-cotacoes-expectativa" class="text-xs text-gray-500">Expectativa: R$ 0,00</span>
+            </div>
+
+            <!-- 6. Valor Total Futuro a Receber (Apenas Parcelas em Aberto) -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-red-500">
+                <p class="text-sm font-medium text-gray-500">Valor Total Futuro a Receber</p>
+                <p id="kpi-a-receber" class="text-3xl font-bold text-red-600 mt-1">R$ 0,00</p>
+                <span class="text-xs text-gray-500">Apenas parcelas em aberto.</span>
+            </div>
+
+            <!-- 7. Contagem Carros -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-gray-600">
+                <p class="text-sm font-medium text-gray-500">Carros Fechados</p>
+                <p id="kpi-carros" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+            
+            <!-- 8. Contagem Motos -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-gray-600">
+                <p class="text-sm font-medium text-gray-500">Motos Fechadas</p>
+                <p id="kpi-motos" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+            
+            <!-- 9. Contagem Caminhões -->
+            <div class="kpi-card bg-white p-6 rounded-xl border-l-4 border-gray-600">
+                <p class="text-sm font-medium text-gray-500">Caminhões Fechados</p>
+                <p id="kpi-caminhoes" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+        </section>
+
+
+        <!-- CADASTRO DE NOVA ADESÃO -->
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-3">Adicionar Nova Adesão</h2>
+            <form id="add-record-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                
+                <!-- 1. Nome Cliente -->
+                <div>
+                    <label for="nome" class="block text-sm font-medium text-gray-700">Nome Cliente</label>
+                    <input type="text" id="nome" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                </div>
+                
+                <!-- 2. Telefone -->
+                <div>
+                    <label for="telefone" class="block text-sm font-medium text-gray-700">Telefone</label>
+                    <input type="text" id="telefone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                </div>
+                
+                <!-- 3. Placa -->
+                <div>
+                    <label for="placa" class="block text-sm font-medium text-gray-700">Placa</label>
+                    <input type="text" id="placa" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border uppercase">
+                </div>
+                
+                <!-- 4. Tipo Veículo -->
+                <div>
+                    <label for="tipo_veiculo" class="block text-sm font-medium text-gray-700">Tipo Veículo</label>
+                    <select id="tipo_veiculo" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                        <option value="Carro">Carro</option>
+                        <option value="Moto">Moto</option>
+                        <option value="Caminhão">Caminhão</option>
+                    </select>
+                </div>
+
+                <!-- 5. Valor Adesão Total -->
+                <div>
+                    <label for="valor_total" class="block text-sm font-medium text-gray-700">Valor Adesão Total (R$)</label>
+                    <input type="number" id="valor_total" step="0.01" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border" min="0">
+                    <span class="text-xs text-gray-500">Para Cotação, este valor será a Expectativa.</span>
+                </div>
+
+                <!-- 6. Status Pagamento (NOVO) -->
+                <div>
+                    <label for="status_pagamento" class="block text-sm font-medium text-gray-700">Status Pagamento</label>
+                    <select id="status_pagamento" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                        <option value="Pago Total">Pago Total</option>
+                        <option value="Parcelado">Parcelado</option>
+                        <option value="Cotação em Andamento">Cotação em Andamento</option>
+                    </select>
+                </div>
+
+                <!-- 7. Número de Parcelas (NOVO) -->
+                <div>
+                    <label for="num_parcelas" class="block text-sm font-medium text-gray-700">Nº de Parcelas (1 a 4)</label>
+                    <input type="number" id="num_parcelas" min="0" max="4" value="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary p-2 border">
+                    <span class="text-xs text-gray-500">Sempre semanais, nas quartas-feiras.</span>
+                </div>
+
+                <!-- Campo 8 removido -->
+                
+                <!-- Botão de Adicionar -->
+                <div class="md:col-span-4 mt-4">
+                    <button type="submit" class="w-full py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-primary hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-150 ease-in-out">
+                        ➕ Adicionar Adesão
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- VISUALIZAÇÃO DE DADOS (Tabela) -->
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-3">Controle de Clientes</h2>
+            
+            <div class="table-wrapper">
+                <table class="styled-table w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Cliente</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Placa/Tipo</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Valor Total</th>
+                            <th class="px-6 py-3 text-xs font-bold text-solidy uppercase tracking-wider">Repasse Bruno (50%)</th>
+                            <th class="px-6 py-3 text-xs font-bold text-vitor uppercase tracking-wider">Repasse Igor (50%)</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Parcelas (Data/Valor)</th>
+                            <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Dados serão inseridos aqui pelo JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <button onclick="clearData()" class="mt-6 text-sm text-red-500 hover:text-red-700 transition duration-150">Limpar Todos os Dados</button>
+        </div>
+
+    </div>
+
+    <!-- JavaScript para Lógica e Dinâmica -->
+    <script src="dashboard.js"></script>
+
+</body>
+</html>
